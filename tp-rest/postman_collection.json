@@ -1,0 +1,298 @@
+{
+  "info": {
+    "name": "TP Service REST - Cours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/api/cours"
+    }
+  ],
+  "item": [
+    {
+      "name": "POST cours",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\": \"Architecture Logicielle\", \"enseignant\": \"Dr. Somda\", \"volumeHoraire\": 24, \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET liste",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET détail",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\": 1, \"titre\": \"Services Web Avancés\", \"enseignant\": \"Dr. Somda\", \"volumeHoraire\": 36, \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json-patch+json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[{\"op\": \"replace\", \"path\": \"/volumeHoraire\", \"value\": 40}]"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "JSON invalide",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\":"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "volumeHoraire négatif",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\": \"Architecture Logicielle\", \"enseignant\": \"Dr. Somda\", \"volumeHoraire\": -5, \"actif\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Test patch échoué",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json-patch+json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[{\"op\": \"test\", \"path\": \"/titre\", \"value\": \"Autre\"}]"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mauvais Content-Type",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 415', () => pm.response.to.have.status(415));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Introuvable",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/999",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept non supporté",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 406', () => pm.response.to.have.status(406));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/1",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('statut 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

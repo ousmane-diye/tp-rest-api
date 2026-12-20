@@ -1,0 +1,282 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de gestion de cours",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/cours": {
+      "get": {
+        "summary": "Lister les cours",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": "Numéro de page"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            },
+            "description": "Taille de page (10 par défaut, 100 au maximum)"
+          },
+          {
+            "name": "actif",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filtre sur l'état du cours"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Liens self, first, last, prev, next (RFC 8288)",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Total-Count": {
+                "description": "Nombre total de cours",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Nombre total de pages",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      },
+      "post": {
+        "summary": "Créer un cours",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoursSaisie"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "headers": {
+              "Link": {
+                "description": "Liens hypermédia (RFC 8288) : self, collection",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalide"
+          },
+          "415": {
+            "description": "Type non supporté"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      }
+    },
+    "/api/cours/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Lire un cours",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Liens hypermédia (RFC 8288) : self, collection",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non trouvé"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      },
+      "put": {
+        "summary": "Remplacer un cours",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoursSaisie"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Liens hypermédia (RFC 8288) : self, collection",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalide"
+          },
+          "404": {
+            "description": "Non trouvé"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Modifier partiellement (JSON Patch)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "example": [
+                  {
+                    "op": "replace",
+                    "path": "/volumeHoraire",
+                    "value": 40
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Liens hypermédia (RFC 8288) : self, collection",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalide"
+          },
+          "404": {
+            "description": "Non trouvé"
+          },
+          "409": {
+            "description": "Test échoué"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Supprimer un cours",
+        "responses": {
+          "204": {
+            "description": "Supprimé",
+            "headers": {
+              "Link": {
+                "description": "Liens hypermédia (RFC 8288) : self, collection",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Non trouvé"
+          },
+          "406": {
+            "description": "Représentation non disponible (seul application/json)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CoursSaisie": {
+        "type": "object",
+        "required": [
+          "titre",
+          "enseignant",
+          "volumeHoraire",
+          "actif"
+        ],
+        "properties": {
+          "titre": {
+            "type": "string",
+            "example": "Architecture Logicielle"
+          },
+          "enseignant": {
+            "type": "string",
+            "example": "Dr. Somda"
+          },
+          "volumeHoraire": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 24
+          },
+          "actif": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      }
+    }
+  }
+}
